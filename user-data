@@ -1,0 +1,51 @@
+#cloud-config
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  
+  reporting:
+    builtin:
+      type: print
+
+  # Network configuration
+  network:
+    version: 2
+    ethernets:
+      enp86s0:
+        dhcp4: true
+
+  # Storage configuration
+  storage:
+    layout:
+      name: lvm
+
+  # Identity configuration
+  identity:
+    hostname: chali-ubuntu-server
+    username: chali
+    #generated via `openssl passwd -6`
+    password: "MY_PASSWORD_HASH"
+
+  # SSH configuration
+  ssh:
+    install-server: true
+    allow-pw: true
+    authorized-keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIqIo9LJhP6JypFXu0W3m+zLGQbiSgydr2Q+Ffg+MqZq chali@chali-ubuntu-server
+
+  # Package installation
+  packages:
+    - curl
+    - vim
+
+  # User data commands to run after installation
+  late-commands:
+    - echo 'chali ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/chali
+    - chmod 440 /target/etc/sudoers.d/chali
+    - curtin in-target --target=/target -- systemctl enable ssh
+    - curtin in-target --target=/target -- systemctl start ssh
+
+  # Automatic shutdown after installation
+  shutdown: poweroff
